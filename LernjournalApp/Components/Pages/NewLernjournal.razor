@@ -1,0 +1,53 @@
+﻿@page "/new-lernjournal"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+
+<PageTitle>New Lernjournal</PageTitle>
+
+<section class="new-journal-workspace" aria-label="New Lernjournal">
+    <div class="new-journal-form">
+        <label class="visually-hidden" for="journal-title">Title</label>
+        <input id="journal-title"
+               class="new-journal-title"
+               placeholder="Title"
+               autocomplete="off"
+               @bind="title"
+               @bind:event="oninput" />
+
+        <label class="visually-hidden" for="journal-content">Lernjournal content</label>
+        <textarea id="journal-content"
+                  class="new-journal-content"
+                  placeholder="Write your Lernjournal..."
+                  @bind="content"
+                  @bind:event="oninput"></textarea>
+
+        <div class="new-journal-actions">
+            <button type="button" class="journal-action" disabled="@(!CanSave)" @onclick="SaveJournal">Save</button>
+            <button type="button" class="journal-action" @onclick="ClearDraft">Delete</button>
+        </div>
+    </div>
+</section>
+
+@code {
+    private string title = string.Empty;
+    private string content = string.Empty;
+
+    private bool CanSave => !string.IsNullOrWhiteSpace(title) && !string.IsNullOrWhiteSpace(content);
+
+    private void SaveJournal()
+    {
+        if (!CanSave)
+        {
+            return;
+        }
+
+        JournalStore.Add(title.Trim(), content);
+        Navigation.NavigateTo("/lernjournals");
+    }
+
+    private void ClearDraft()
+    {
+        title = string.Empty;
+        content = string.Empty;
+    }
+}

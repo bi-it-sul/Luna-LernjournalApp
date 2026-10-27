@@ -1,0 +1,109 @@
+.new-journal-workspace {
+    min-height: calc(100vh - 3.5rem);
+    margin: -1.1rem -1.5rem 0 -2rem;
+    width: calc(100% + 3.5rem);
+    padding: 1.5rem 2.25rem;
+    color: #f4f4f4;
+    background: #353535;
+}
+
+.new-journal-form {
+    display: flex;
+    min-height: calc(100vh - 6.5rem);
+    flex-direction: column;
+}
+
+.new-journal-title {
+    width: 100%;
+    margin: 0 0 1rem;
+    padding: 0 0 0.12rem;
+    border: 0;
+    border-bottom: 1px solid #f4f4f4;
+    border-radius: 0;
+    outline: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.new-journal-title::placeholder {
+    color: #f4f4f4;
+    opacity: 1;
+}
+
+.new-journal-title:focus-visible {
+    border-bottom-width: 2px;
+}
+
+.new-journal-content {
+    flex: 1;
+    width: 100%;
+    min-height: 15rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    resize: none;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: 0.92rem;
+    line-height: 1.3;
+}
+
+.new-journal-content::placeholder {
+    color: #dedede;
+    opacity: 1;
+}
+
+.new-journal-content:focus-visible {
+    box-shadow: inset 0 -1px #777;
+}
+
+.new-journal-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+}
+
+.journal-action {
+    min-width: 2.8rem;
+    padding: 0.38rem 0.8rem;
+    border: 0;
+    border-radius: 1.25rem;
+    color: #f4f4f4;
+    background: #5a5a5a;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.journal-action:hover:not(:disabled) {
+    background: #6a6a6a;
+}
+
+.journal-action:focus-visible {
+    outline: 2px solid #f4f4f4;
+    outline-offset: 2px;
+}
+
+.journal-action:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+@media (max-width: 640.98px) {
+    .new-journal-workspace {
+        margin-right: -1.5rem;
+        margin-left: -1.5rem;
+        width: calc(100% + 3rem);
+        padding: 1.25rem 1rem;
+    }
+
+    .new-journal-form {
+        min-height: calc(100vh - 6rem);
+    }
+}
