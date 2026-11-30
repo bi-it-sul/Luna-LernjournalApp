@@ -1,6 +1,7 @@
 ﻿@page "/new-lernjournal"
 @rendermode InteractiveServer
 @inject NavigationManager Navigation
+@inject IDbContextFactory<LernjournalContext> DbContextFactory
 
 <PageTitle>New Lernjournal</PageTitle>
 
@@ -34,14 +35,50 @@
 
     private bool CanSave => !string.IsNullOrWhiteSpace(title) && !string.IsNullOrWhiteSpace(content);
 
-    private void SaveJournal()
+    private async Task SaveJournal()
     {
         if (!CanSave)
         {
             return;
         }
 
-        JournalStore.Add(title.Trim(), content);
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+
+        const string defaultUsername = "Default User";
+
+        var user = await dbContext.Users
+            .SingleOrDefaultAsync(candidate => candidate.Username == defaultUsername);
+
+        if (user is null)
+        {
+            user = new JournalUser
+            {
+                Username = defaultUsername,
+                Email = "default@lernjournalapp.invalid",
+                Name = defaultUsername,
+                Role = 0
+            };
+            dbContext.Users.Add(user);
+        }
+
+        var journal = user.Id == 0
+            ? null
+            : await dbContext.Journals.SingleOrDefaultAsync(candidate => candidate.OwnerId == user.Id);
+
+        if (journal is null)
+        {
+            journal = new Journal { User = user };
+            dbContext.Journals.Add(journal);
+        }
+
+        dbContext.JournalEntries.Add(new JournalEntry
+        {
+            Title = title.Trim(),
+            Entry = content.Trim(),
+            Journal = journal
+        });
+
+        await dbContext.SaveChangesAsync();
         Navigation.NavigateTo("/lernjournals");
     }
 

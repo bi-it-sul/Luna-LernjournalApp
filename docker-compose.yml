@@ -26,19 +26,20 @@ services:
         ports:
             - "8080:80"
 
-smartfarming_ui:
-    build:
-      context: .
-      dockerfile: LernjournalApp_UI/Dockerfile
-    networks:
-      - lj_network
-    container_name: LernjournalApp_UI
-    restart: always
-    ports:
-      - "5044:8080"
-    environment:
-      TZ: Europe/Zurich
-      ASPNETCORE_ENVIRONMENT: Staging
+    smartfarming_ui:
+        build:
+          context: .
+          dockerfile: LernjournalApp_UI/Dockerfile
+        networks:
+          - lj_network
+        container_name: LernjournalApp_UI
+        restart: always
+        ports:
+          - "5044:8080"
+        environment:
+          TZ: Europe/Zurich
+          ASPNETCORE_ENVIRONMENT: Staging
+          ConnectionStrings__LernjournalApp: "Server=mariadb;Port=3306;Database=${MYSQL_DATABASE};User=${MYSQL_USER};Password=${MYSQL_PASSWORD};"
 
 networks:
     lj_network:

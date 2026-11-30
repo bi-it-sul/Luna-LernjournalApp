@@ -1,37 +1,55 @@
 ﻿@page "/lernjournals"
 @rendermode InteractiveServer
+@inject IDbContextFactory<LernjournalContext> DbContextFactory
 
 <PageTitle>Lernjournals</PageTitle>
 
 <div class="journal-workspace">
     <aside class="journal-list" aria-label="Lernjournals">
-        @foreach (var journal in JournalStore.Entries)
+        @foreach (var journal in journalEntries)
         {
             <button class="journal-list-item @(journal == selectedJournal ? "selected" : null)"
                     @onclick="() => selectedJournal = journal"
                     aria-pressed="@(journal == selectedJournal)">
                 <span class="journal-list-title">@journal.Title</span>
-                <span class="journal-list-date">@journal.Date</span>
+                <span class="journal-list-date">@journal.DateCreated.ToString("dd.MM.yyyy")</span>
             </button>
         }
     </aside>
 
     <article class="journal-detail" aria-live="polite">
-        <h1>@selectedJournal.Title</h1>
-        <p class="journal-detail-date">@selectedJournal.Date</p>
-
-        @foreach (var paragraph in selectedJournal.Paragraphs)
+        @if (selectedJournal is null)
         {
-            <p>@paragraph</p>
+            <p>No journal entries yet.</p>
+        }
+        else
+        {
+            <h1>@selectedJournal.Title</h1>
+            <p class="journal-detail-date">@selectedJournal.DateCreated.ToString("dd.MM.yyyy")</p>
+
+            @foreach (var paragraph in GetParagraphs(selectedJournal.Entry))
+            {
+                <p>@paragraph</p>
+            }
         }
     </article>
 </div>
 
 @code {
-    private JournalEntry selectedJournal = default!;
+    private List<JournalEntry> journalEntries = [];
+    private JournalEntry? selectedJournal;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        selectedJournal = JournalStore.Entries[0];
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+        journalEntries = await dbContext.JournalEntries
+            .AsNoTracking()
+            .OrderByDescending(entry => entry.DateCreated)
+            .ToListAsync();
+        selectedJournal = journalEntries.FirstOrDefault();
     }
+
+    private static string[] GetParagraphs(string entry) => entry
+        .Replace("\r\n", "\n")
+        .Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

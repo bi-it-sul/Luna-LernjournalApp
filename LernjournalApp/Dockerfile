@@ -13,20 +13,19 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
 # Copy all projects and restore dependencies
-COPY ["LernjournalApp_UI/LernjournalApp_UI.csproj", "LernjournalApp_UI/"]
+COPY ["LernjournalApp/LernjournalApp.csproj", "LernjournalApp/"]
 
-RUN dotnet restore "./LernjournalApp_UI/LernjournalApp_UI.csproj"
+RUN dotnet restore "./LernjournalApp/LernjournalApp.csproj"
 
 # Copy all source files and build, excluding conflicting appsettings
 COPY . .
-RUN rm -f LernjournalApp_UI/appsettings*.json
-WORKDIR "/src/LernjournalApp_UI"
-RUN dotnet build "./LernjournalApp_UI.csproj" -c $BUILD_CONFIGURATION -o /app/build
+WORKDIR "/src/LernjournalApp"
+RUN dotnet build "./LernjournalApp.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # Stage for publishing the application
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./LernjournalApp_UI.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "./LernjournalApp.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # Final stage for running the application
 FROM base AS final

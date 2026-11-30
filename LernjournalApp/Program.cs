@@ -1,10 +1,20 @@
+using LernjournalApp;
 using LernjournalApp.Components;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+var connectionString = builder.Configuration.GetConnectionString("LernjournalApp")
+    ?? throw new InvalidOperationException("Connection string 'LernjournalApp' was not found.");
+
+builder.Services.AddDbContextFactory<LernjournalContext>(options =>
+    options.UseMySql(
+        connectionString,
+        new MariaDbServerVersion(new Version(10, 6, 10))));
 
 var app = builder.Build();
 
